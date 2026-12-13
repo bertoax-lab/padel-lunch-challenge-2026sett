@@ -147,7 +147,7 @@
     var winnerDelta=Math.round((calc.winner==='a'?deltaA:Math.max(.02,Math.min(.08,.04+.20*(calc.strengthA-calc.strengthB))))*100)/100;
     var match={date:dateInput.value,a:a,b:b,sets:sets,winner:calc.winner,mvp:document.getElementById('matchMvp').value,note:document.getElementById('matchNote').value.trim()};
     var losingDelta=-winnerDelta;
-    (calc.winner==='a'?a:b).forEach(function(n){var p=players[n],d=winnerDelta;p.points=(p.points*p.played+calc.perfA)/(p.played+1);if(calc.winner==='b')p.points=(p.points*p.played+calc.perfB)/(p.played+1);p.played++;p.level=Math.round((p.level+d)*100)/100;p.delta=d});
+    (calc.winner==='a'?a:b).forEach(function(n){var p=players[n],d=winnerDelta,perf=calc.winner==='a'?calc.perfA:calc.perfB;p.points=(p.points*p.played+perf)/(p.played+1);p.played++;p.level=Math.round((p.level+d)*100)/100;p.delta=d});
     (calc.winner==='a'?b:a).forEach(function(n){var p=players[n],d=losingDelta,perf=calc.winner==='a'?calc.perfB:calc.perfA;p.points=(p.points*p.played+perf)/(p.played+1);p.played++;p.level=Math.round((p.level+d)*100)/100;p.delta=d});
     if(!saved)saved={players:players,matches:[]};
     saved.players=players;saved.matches.push(match);persist();updateRanking();
