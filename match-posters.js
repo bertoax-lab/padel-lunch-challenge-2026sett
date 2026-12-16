@@ -17,16 +17,7 @@
     const sets=[...card.querySelectorAll(".score > div")].map(el=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>Number(n.textContent.trim())).filter(Number.isFinite)).filter(s=>s.length===2);
     return {date:card.querySelector(".date")?.textContent.trim()||"",a:names[0]||[],b:names[1]||[],winner:teams[0]?.classList.contains("win")?"a":"b",sets,mvp:"",note:""};
   }
-  function commentary(m){
-    const win=m.winner==="a"?m.a:m.b,lose=m.winner==="a"?m.b:m.a;
-    let wins=0,clincher=m.sets.length-1;
-    m.sets.forEach((s,i)=>{if((m.winner==="a"&&s[0]>s[1])||(m.winner==="b"&&s[1]>s[0])){wins++;if(wins===2)clincher=i;}});
-    const s=m.sets[clincher]||[0,0];
-    const key="Il "+s[0]+"-"+s[1]+" del set "+(clincher+1)+" porta la vittoria a "+win.join(" e ")+".";
-    const summary=win.join(" e ")+" superano "+lose.join(" e ")+".";
-    const joke=m.note?.trim()||(clincher>=2?"Il terzo set presenta il conto. "+lose.join(" e ")+" chiedono già la rivincita.":win.join(" e ")+" hanno lasciato agli avversari solo il numero per la rivincita.");
-    return {summary,key,joke,mvp:m.mvp||"Vince lo sport"};
-  }
+  function commentary(m){return window.SportUpEditorial.get(m);}
   function dateLabel(date){
     let d;if(/^\d{4}-\d\d-\d\d$/.test(date))d=new Date(date+"T12:00:00");
     else if(/^\d\d\/\d\d\/\d{4}$/.test(date)){const p=date.split("/");d=new Date(p[2]+"-"+p[1]+"-"+p[0]+"T12:00:00");}
@@ -104,7 +95,7 @@
     const canvas=document.createElement("canvas"),actions=document.createElement("div"),help=document.createElement("p");actions.className="poster-actions";help.className="poster-help";body.append(canvas,actions,help);
     open(d);const token=++generation;await draw(canvas,m);if(token!==generation)return;
     const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob||token!==generation)return;
-    const info=commentary(m),caption="PADEL LUNCH CHALLENGE\n"+m.a.join(" / ")+" vs "+m.b.join(" / ")+"\n"+m.sets.map(s=>s.join("-")).join("  ")+"\n"+info.summary+"\nMVP "+info.mvp+"\n"+info.joke;
+    const info=commentary(m),caption="PADEL LUNCH CHALLENGE\n"+m.a.join(" / ")+" vs "+m.b.join(" / ")+"\n"+m.sets.map(s=>s.join("-")).join("  ")+"\n"+info.summary+"\n"+info.key+"\nMVP "+info.mvp+"\n"+info.joke;
     const filename="Padel_Lunch_"+[...m.a,...m.b].join("_").replace(/[^a-zA-Z0-9_]/g,"")+".png";
     actions.appendChild(button("Scarica PNG",()=>download(blob,filename),true));
     actions.appendChild(button("Condividi",async()=>{const file=new File([blob],filename,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:caption});}catch(e){if(e.name!=="AbortError")help.textContent="Scarica il PNG e allegalo al gruppo WhatsApp.";}}else{download(blob,filename);help.textContent="PNG scaricato. Allegalo al gruppo WhatsApp.";}}));
