@@ -122,7 +122,7 @@
     var team=function(names,side){var wins=(side==='a'&&winA)||(side==='b'&&!winA);return '<div class="team'+(wins?' win':'')+'"><span>'+(wins?'VINCONO':side==='a'?'COPPIA 1':'COPPIA 2')+'</span><b>'+esc(names[0])+'</b><b>'+esc(names[1])+'</b></div>'};
     var scores=match.sets.map(function(s,i){return '<div>'+s[0]+'<small>SET '+(i+1)+'</small>'+s[1]+'</div>'}).join('');
     var extra='<div class="note">'+(match.mvp?'<b>MVP: '+esc(match.mvp)+'.</b> ':'')+esc(match.note||'Partita archiviata. Lo sport ha vinto, ma il tabellone non dimentica.')+'</div>';
-    return '<article class="match"><div class="date">'+fmtDate(match.date)+'</div><div class="teams">'+team(match.a,'a')+'<div class="vs">VS</div>'+team(match.b,'b')+'</div><div class="score">'+scores+'</div>'+extra+'</article>';
+    return '<article class="match" data-match="'+encodeURIComponent(JSON.stringify(match))+'"><div class="date">'+fmtDate(match.date)+'</div><div class="teams">'+team(match.a,'a')+'<div class="vs">VS</div>'+team(match.b,'b')+'</div><div class="score">'+scores+'</div>'+extra+'</article>';
   }
   function persist(){
     var data={players:players,matches:(saved&&Array.isArray(saved.matches)?saved.matches:[])};
@@ -189,4 +189,5 @@
   });
 })();
 </script>
+<script src="match-posters.js"></script>
 </body></html>
