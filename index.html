@@ -27,7 +27,7 @@
 .admin-toggle{margin:15px;border:1px solid var(--y);background:#111;color:var(--y);border-radius:11px;padding:12px 15px;font-weight:900;font-size:14px;cursor:pointer}
 #adminPanel[hidden]{display:none}
 @media(max-width:600px){.form-grid,.team-players{grid-template-columns:1fr}.create-panel{padding:14px}.set-entry{grid-template-columns:1fr 52px 52px}}
-.side-label{color:var(--y);font-size:11px;font-weight:700}.note a{color:var(--y);text-decoration:underline}</style><link rel="stylesheet" href="tour-premium.css?v=3"></head><body><div class="wrap"><header class="tour-hero">
+.side-label{color:var(--y);font-size:11px;font-weight:700}.note a{color:var(--y);text-decoration:underline}</style><link rel="stylesheet" href="tour-premium.css?v=4"></head><body><div class="wrap"><header class="tour-hero">
   <div class="tour-top"><a class="tour-brand" href="#classifica"><span class="sportup-brand-lockup"><img src="sportup-wordmark.svg" alt="Sport Up"><small>CASTEGNATO</small></span></a>
   <a class="tour-sponsor" href="https://algorec.it/" target="_blank" rel="noopener noreferrer"><span>OFFICIAL SPONSOR</span><img src="algorec-logo.png" alt="Algorec"></a></div>
   <div class="tour-stage"><div class="tour-copy"><div class="tour-kicker"><i></i> SPORT UP PADEL SERIES <span> / 2026</span></div>
@@ -36,7 +36,46 @@
   <a class="tour-cta" href="#classifica">ESPLORA LA CLASSIFICA <span aria-hidden="true">↗</span></a></div>
   <div class="tour-court" aria-hidden="true"><div class="court-grid"></div><img src="tour-court.svg?v=2" alt=""><span class="court-caption">SPORT UP <b> / </b> COURT 01</span></div></div>
   <div class="stats tour-stats"><div class="stat"><span>Ultimo aggiornamento</span><b>16 DIC</b></div><div class="stat"><span>Partite giocate</span><b>1</b></div><div class="stat"><span>Qualificazione</span><b>TOP 10</b></div><div class="stat"><span>Minimo partite</span><b>8</b></div></div>
-</header><nav><a href="#classifica">CLASSIFICA</a><a href="#risultati">RISULTATI</a><a href="#regolamento">REGOLAMENTO</a><a href="#condividi">CONDIVIDI</a></nav>
+</header><nav><a href="#classifica">CLASSIFICA</a><a href="#risultati">RISULTATI</a><a href="#sorteggio">SORTEGGIO</a><a href="#regolamento">REGOLAMENTO</a><a href="#condividi">CONDIVIDI</a></nav>
+<section id="sorteggio" class="draw-section">
+  <div class="head"><div><small>Sport Up · Match desk</small><h2>Sorteggio campi</h2></div></div>
+  <div class="draw-shell">
+    <p class="draw-intro">Dagli iscritti al campo. Seleziona i nomi del sondaggio e genera gli incontri rispettando le posizioni.</p>
+    <button id="drawToggle" class="draw-primary" type="button" aria-expanded="false" aria-controls="drawPanel">APRI SORTEGGIO</button>
+    <div id="drawPanel" hidden>
+      <div class="draw-block">
+        <h3>1. Iscritti</h3>
+        <p>Spunta chi ha votato per giocare oppure incolla i nomi dal sondaggio WhatsApp e controlla le spunte.</p>
+        <label class="draw-label" for="drawPaste">Nomi dal sondaggio</label>
+        <textarea id="drawPaste" rows="3" placeholder="Bertolini, Negri, Faini, Borboni…"></textarea>
+        <div class="draw-actions"><button type="button" id="drawImport" class="draw-secondary">Riconosci nomi</button><button type="button" id="drawClear" class="draw-secondary">Azzera selezione</button></div>
+        <div class="draw-count" id="drawCount"></div>
+        <p class="draw-legend">S = sinistra · D = destra</p>
+        <div class="draw-roster" id="drawRoster"></div>
+      </div>
+      <div class="draw-block">
+        <h3>2. Tipo di estrazione</h3>
+        <label class="draw-label" for="drawMode">Modalità</label>
+        <select id="drawMode"><option value="total">Totale · tutte le coppie casuali</option><option value="partial">Parziale · fissa alcune coppie</option></select>
+        <div id="drawFixed" hidden>
+          <p>Fissa le coppie che vuoi mantenere. Le altre coppie e gli avversari saranno estratti.</p>
+          <div id="drawFixedList"></div>
+          <button type="button" id="drawAddFixed" class="draw-secondary">＋ Fissa una coppia</button>
+        </div>
+        <label class="draw-check"><input id="drawBalance" type="checkbox"> Abbina avversari di livello simile</label>
+        <label class="draw-check"><input id="drawAllowSame" type="checkbox"> Consenti coppie dello stesso lato se necessario</label>
+        <p class="draw-legend">Di norma ogni coppia ha un giocatore a sinistra e uno a destra. Servono 4, 8, 12… iscritti.</p>
+      </div>
+      <div class="draw-block">
+        <h3>3. Campi</h3>
+        <button type="button" id="drawRun" class="draw-primary">SORTEGGIA INCONTRI</button>
+        <p id="drawStatus" class="draw-status" role="status" aria-live="polite"></p>
+        <div id="drawOutput" class="draw-output"></div>
+        <textarea id="drawFallback" rows="5" hidden aria-label="Testo da copiare per WhatsApp"></textarea>
+      </div>
+    </div>
+  </div>
+</section>
 <button class="admin-toggle" id="adminToggle" type="button" aria-expanded="false" aria-controls="adminPanel">＋ INSERISCI UNA PARTITA</button>
 <section class="create-panel" id="adminPanel" hidden>
   <h2>Nuova partita</h2>
@@ -89,6 +128,7 @@
   });
   var sidesLeft=['Bertolini','Varzè','Moschin','Negri','Girelli','Frusca'];
   Object.keys(players).forEach(function(n){players[n].side=sidesLeft.includes(n)?'sinistra':'destra'});
+  window.sportUpDrawRoster=function(){return Object.keys(players).map(function(n){return {name:n,side:sidesLeft.includes(n)?'sinistra':'destra',level:Number(players[n].level)||4}})};
   function samePosition(team){return sidesLeft.includes(team[0])===sidesLeft.includes(team[1])}
   var defaults={sets:4,games:1.5,force:20,penalty:.05,base:.04,sensitivity:.20,min:.02,max:.08};
   var weights=Object.assign({},defaults);
@@ -254,4 +294,5 @@
 })();
 </script>
 <script src="match-posters.js?v=ranking-photos-1"></script>
+<script src="sportup-draw.js?v=1"></script>
 </body></html>
