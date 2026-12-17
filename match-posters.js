@@ -51,7 +51,7 @@
     racket(c,-22,105,-.48);racket(c,1102,105,.48);c.fillStyle="#ffd800";c.beginPath();c.moveTo(0,0);c.lineTo(220,0);c.lineTo(0,12);c.fill();c.beginPath();c.moveTo(1080,1080);c.lineTo(840,1080);c.lineTo(1080,1064);c.fill();
   }
   async function draw(canvas,m){
-    canvas.width=1080;canvas.height=1080;const c=canvas.getContext("2d");background(c);
+    canvas.width=1080;canvas.height=1320;const c=canvas.getContext("2d");background(c);
     const names=[...m.a,...m.b],photos=await Promise.all(names.map(n=>loadImage(custom[n]||defaultPhotos[n])));
     const logo=await loadImage("sportup-logo.jpg");
     if(logo){
@@ -73,6 +73,13 @@
     m.sets.forEach((s,i)=>{const x=165+i*255;round(c,x,504,235,88,14,"#080808","#ddd",2);label(c,"SET "+(i+1),x+117,525,16,"#bbb",800);label(c,s[0]+" - "+s[1],x+117,562,36,"#ffda00",900);});
     const info=commentary(m);round(c,44,633,992,405,22,"#080808","#ffda00",4);round(c,350,613,380,46,12,"#ffda00");label(c,"IL TABELLINO",540,636,25,"#080808",900);
     wrapped(c,info.summary,80,679,920,58,25,"#fff",700);
+    c.fillStyle="#080808";c.fillRect(0,1080,1080,240);
+    round(c,44,1060,992,235,20,"#080808","#ffda00",3);
+    label(c,"LE PAGELLE",80,1084,21,"#ffda00",900,"left",900);
+    (info.players||[]).forEach((p,i)=>{
+      const y=1110+i*43;label(c,p.name,80,y+13,20,"#ffda00",900,"left",215);
+      wrapped(c,p.text,300,y,690,39,20,"#fff",600);
+    });
     const sections=[["MVP",info.mvp],["MOMENTO CHIAVE",info.key],["NOTA FINALE",info.joke]],yy=[745,815,920],heights=[56,86,94];
     sections.forEach(([title,body],i)=>{const y=yy[i];c.strokeStyle="#454545";c.lineWidth=1;c.beginPath();c.moveTo(78,y-8);c.lineTo(1000,y-8);c.stroke();label(c,title,80,y+20,19,"#ffda00",900,"left",220);wrapped(c,body,320,y+3,675,heights[i],23,"#f2f2f2",600);});
   }
@@ -95,7 +102,7 @@
     const canvas=document.createElement("canvas"),actions=document.createElement("div"),help=document.createElement("p");actions.className="poster-actions";help.className="poster-help";body.append(canvas,actions,help);
     open(d);const token=++generation;await draw(canvas,m);if(token!==generation)return;
     const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));if(!blob||token!==generation)return;
-    const info=commentary(m),caption="PADEL LUNCH CHALLENGE\n"+m.a.join(" / ")+" vs "+m.b.join(" / ")+"\n"+m.sets.map(s=>s.join("-")).join("  ")+"\n"+info.summary+"\n"+info.key+"\nMVP "+info.mvp+"\n"+info.joke;
+    const info=commentary(m),caption="PADEL LUNCH CHALLENGE\n"+m.a.join(" / ")+" vs "+m.b.join(" / ")+"\n"+m.sets.map(s=>s.join("-")).join("  ")+"\n"+info.summary+"\n"+info.key+"\n"+(info.players||[]).map(p=>p.name+" · "+p.text).join("\n")+"\nMVP "+info.mvp+"\n"+info.joke;
     const filename="Padel_Lunch_"+[...m.a,...m.b].join("_").replace(/[^a-zA-Z0-9_]/g,"")+".png";
     actions.appendChild(button("Scarica PNG",()=>download(blob,filename),true));
     actions.appendChild(button("Condividi",async()=>{const file=new File([blob],filename,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:caption});}catch(e){if(e.name!=="AbortError")help.textContent="Scarica il PNG e allegalo al gruppo WhatsApp.";}}else{download(blob,filename);help.textContent="PNG scaricato. Allegalo al gruppo WhatsApp.";}}));
