@@ -89,3 +89,18 @@ footer{padding:35px 20px 40px;color:#818387;font-size:10px;font-weight:700;lette
 .tour-sponsor img{width:clamp(86px,10vw,148px);height:clamp(62px,7vw,106px);object-fit:contain;background:#fff;padding:7px 12px;border-radius:4px;box-shadow:0 0 28px #ffffff12}
 .tour-court img{object-fit:contain;display:block;width:100%;height:auto;max-height:100%}
 @media(max-width:620px){.tour-top{min-height:0;padding:13px 0;gap:10px}.tour-sponsor{gap:5px;flex-direction:column;align-items:flex-end;font-size:8px}.tour-sponsor img{width:72px;height:53px;padding:4px}.sportup-wordmark{font-size:clamp(32px,9vw,54px)}.sportup-wordmark small{margin-top:5px;font-size:8px}}
+
+/* Sport Up identity, traced from the club's original wordmark */
+.sportup-brand-lockup{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.tour-brand .sportup-brand-lockup img{display:block;width:clamp(145px,19vw,265px);height:auto;max-height:80px;object-fit:contain;filter:none;mix-blend-mode:normal}
+.tour-brand .sportup-brand-lockup small{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:clamp(9px,.9vw,13px);font-weight:800;letter-spacing:.3em;color:#fff;margin:0}
+.club-social{display:flex;align-items:center;gap:20px;position:relative;overflow:hidden;border:1px solid #ffd40045;border-radius:12px;padding:24px!important;background:radial-gradient(ellipse at 0% 50%,#ffd40017,transparent 58%),#141513}
+.club-social-icon{display:grid;place-items:center;flex:none;width:52px;height:52px;border:1px solid #ffd40055;border-radius:14px;color:#ffd400;background:#ffd4000d}
+.club-social-icon svg{width:26px;height:26px}
+.club-social-copy{flex:1}
+.club-social-copy small{color:#ffd400;font-weight:800;letter-spacing:.17em;font-size:10px}
+.club-social-copy h2{margin:4px 0;font-size:clamp(24px,3vw,40px);line-height:1.1;color:#fff}
+.club-social-copy p{margin:5px 0 0;color:#b5b5af;font-size:14px}
+.club-social>a{display:inline-flex;align-items:center;gap:12px;flex:none;border:1px solid #ffd40088;color:#ffd400;border-radius:5px;padding:12px 15px;font-size:11px;font-weight:800;letter-spacing:.07em;text-decoration:none}
+.club-social>a:hover,.club-social>a:focus-visible{background:#ffd400;color:#101113}
+@media(max-width:620px){.tour-brand .sportup-brand-lockup img{width:145px}.tour-brand .sportup-brand-lockup small{font-size:8px}.club-social{flex-wrap:wrap;gap:12px;padding:16px!important}.club-social-icon{width:40px;height:40px}.club-social>a{margin-left:52px}}
