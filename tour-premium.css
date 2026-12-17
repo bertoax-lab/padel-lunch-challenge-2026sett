@@ -1,0 +1,81 @@
+/* Sport Up Tour — visual system */
+:root{--ink:#090a0b;--surface:#121416;--surface2:#1a1c1e;--gold:#ffd400;--muted:#a3a5a7;--hair:rgba(255,255,255,.12);--paper:#f5f5f0;--y:var(--gold);--bg:var(--ink);--p:var(--surface);--line:#333;--txt:var(--paper);--mut:var(--muted)}
+html{scroll-padding-top:82px;scroll-behavior:smooth}
+body{margin:0;background:#090a0b;background-image:radial-gradient(ellipse at 85% 20%,#25211655,transparent 35%),linear-gradient(180deg,#0d0e10,#090a0b 70%);color:var(--paper);font-family:Inter,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:auto;overflow:clip}
+.tour-hero{position:relative;overflow:hidden;padding:0 clamp(20px,5vw,76px) 25px;background:radial-gradient(ellipse at 72% 45%,#35301b 0%,#181814 24%,#101113 55%,#0b0c0e 100%);border-top:4px solid var(--gold);border-bottom:1px solid var(--hair)}
+.tour-hero:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:repeating-linear-gradient(115deg,transparent 0 49px,#ffffff15 50px 51px,transparent 52px 100px);mask-image:linear-gradient(90deg,transparent,#000)}
+.tour-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--hair)}
+.tour-brand{display:flex;align-items:center;gap:14px;font-weight:900;letter-spacing:.1em;font-size:15px;line-height:1}
+.tour-brand img{width:76px;height:45px;object-fit:contain;filter:invert(1) grayscale(1) contrast(3) brightness(2.1);mix-blend-mode:screen}
+.tour-brand small{display:block;color:#a6a7a5;font-size:9px;letter-spacing:.25em;margin-top:6px}
+.tour-sponsor{display:flex;align-items:center;gap:12px;color:#aeb0b2;font-size:9px;font-weight:800;letter-spacing:.17em}
+.tour-sponsor img{width:63px;height:49px;object-fit:contain;background:#fff;border-radius:6px;padding:4px}
+.tour-stage{position:relative;display:grid;grid-template-columns: .9fr 1.1fr;align-items:center;min-height:clamp(390px,39vw,550px);isolation:isolate}
+.tour-copy{position:relative;z-index:2;padding:28px 0 32px}
+.tour-kicker{display:flex;gap:10px;align-items:center;font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--gold)}
+.tour-kicker i{width:27px;height:2px;background:var(--gold);box-shadow:0 0 14px #ffd40088}
+.tour-kicker span{color:#96948a}
+.tour-copy h1{font-family:Impact,"Arial Narrow","Segoe UI",sans-serif;font-weight:900;font-size:clamp(54px,7.8vw,116px);line-height:.84;letter-spacing:-.045em;margin:24px 0 22px;text-transform:uppercase;color:#f5f4ed}
+.tour-copy h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 45px #ffd40025}
+.tour-dot{color:var(--gold)}
+.tour-copy p{font-size:clamp(14px,1.3vw,18px);line-height:1.55;color:#b9b9b2;max-width:390px;margin:0 0 22px}
+.tour-cta{display:inline-flex;align-items:center;gap:18px;padding:12px 16px;background:var(--gold);color:#111;border-radius:4px;font-size:11px;letter-spacing:.12em;font-weight:900;transition:background .2s,transform .2s}
+.tour-cta span{font-size:19px;line-height:1}.tour-cta:hover{background:#ffe666;transform:translateY(-2px)}
+.tour-court{position:absolute;z-index:0;right:-3%;width:61%;height:100%;top:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tour-court img{position:relative;width:100%;height:auto;max-height:100%;filter:drop-shadow(0 20px 35px #0008)}
+.court-grid{position:absolute;inset:12% 0 8%;background:radial-gradient(ellipse at center,#ffd4001c,transparent 65%)}
+.court-caption{position:absolute;bottom:10%;right:5%;color:#a7a18d;font-weight:700;font-size:9px;letter-spacing:.2em}.court-caption b{color:var(--gold)}
+.tour-stats.stats{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;border:1px solid var(--hair);border-radius:8px;overflow:hidden;background:#101113cc;backdrop-filter:blur(14px)}
+.tour-stats .stat{border:0;border-radius:0;padding:16px 20px;background:none;border-right:1px solid var(--hair)}
+.tour-stats .stat:last-child{border-right:0}
+.tour-stats .stat span{font-size:10px;font-weight:700;letter-spacing:.13em;color:#a6a7a9}
+.tour-stats .stat b{font-size:clamp(18px,2.1vw,30px);letter-spacing:-.04em;color:#f4f3ed;margin-top:7px;line-height:1}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:11px clamp(20px,5vw,76px);border:0;border-bottom:1px solid var(--hair);background:#101113f2;backdrop-filter:blur(18px)}
+nav a,nav a:first-child{flex:0 1 auto;padding:10px 17px;border:1px solid transparent;border-radius:5px;font-weight:800;letter-spacing:.12em;font-size:10px;color:#c5c6c6;background:transparent}
+nav a:hover,nav a:focus-visible,nav a:first-child{color:var(--gold);background:#ffd40012;border-color:#ffd40030}
+.wrap>section,.wrap>details{margin-left:clamp(20px,5vw,76px);margin-right:clamp(20px,5vw,76px)}
+.wrap>section{padding:36px 0 10px}
+.head{margin-bottom:18px;align-items:end;gap:14px}
+.head small{font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--gold)}
+.head h2{font-size:clamp(30px,4.4vw,62px);font-weight:850;letter-spacing:-.055em;line-height:1.02;margin:6px 0 0}
+.head .upd{font-size:11px;color:#a6a7a9;letter-spacing:.03em}
+.panel{background:linear-gradient(145deg,#17191b,#101113);border:1px solid var(--hair);border-radius:12px;box-shadow:0 12px 32px #0003}
+.table{overflow:auto}table{width:100%;min-width:620px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{padding:14px 18px;font-size:10px;letter-spacing:.13em;color:#aeb0b3;background:#1a1c1e;border-bottom:1px solid var(--hair)}
+td{padding:10px 18px;border-top:1px solid #ffffff0d;font-size:14px;height:53px}
+tbody tr{transition:background .16s}tbody tr:hover{background:#ffffff08}
+tr.podium td{background:linear-gradient(90deg,#ffd40018,transparent 70%)}
+td:first-child{font-weight:800;color:#a8a9a8;width:64px}
+td:nth-child(2){font-size:15px;letter-spacing:-.015em}
+td.pts{color:var(--gold);font-size:17px;font-weight:850}
+.ranking-photo{width:36px!important;height:36px!important}
+.note{color:#a9aaac;font-size:12px;line-height:1.6}.note a{color:var(--gold)}
+.editor{background:linear-gradient(120deg,#ffd400,#e5af00);color:#111;border-radius:10px;padding:20px 22px;box-shadow:none;border-left:5px solid #fff3a2}
+.editor small{font-size:10px;letter-spacing:.18em}.editor b{font-size:20px;letter-spacing:-.03em}.editor p{font-size:14px;color:#292410}
+.results{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.match{border:1px solid var(--hair);border-radius:12px;padding:18px;background:linear-gradient(145deg,#17191b,#101113);box-shadow:0 10px 28px #0003;min-width:0}
+.date{font-size:10px;color:#a9aaac;letter-spacing:.15em}
+.team{border:1px solid #36383b;border-radius:8px;background:#101113}
+.team span{font-size:9px;letter-spacing:.15em;color:#b6b7b9;background:#222428}
+.team.win{border-color:#ffd40070;box-shadow:none}.team.win span{background:var(--gold);color:#121212}
+.team b{padding:11px 5px;font-size:14px}.vs{font-size:17px;font-weight:900}
+.score div{background:#111315;border:1px solid #303236;border-radius:6px;font-size:18px;padding:6px}
+.score small{font-size:9px;color:#aaa}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+.rule{background:#151719;border:1px solid #ffffff10;border-radius:8px;padding:16px}.rule b{font-size:11px;letter-spacing:.1em;color:var(--gold)}.rule p{font-size:14px;color:#b9babc;line-height:1.55}
+.wrap>details{padding:18px!important;margin-top:24px!important;border-radius:10px}.wrap>details summary{color:var(--gold);cursor:pointer;font-weight:800;font-size:15px}.wrap>details p{color:#b6b8bb;line-height:1.6}
+.admin-toggle{margin:19px clamp(20px,5vw,76px) 0;background:#202114;border:1px solid #ffd40060;color:var(--gold);border-radius:5px;letter-spacing:.1em;font-size:10px;padding:12px 15px}
+.create-panel{background:#131517;border:1px solid var(--hair);border-radius:12px;padding:20px!important;margin-top:14px!important}
+.create-panel h2{letter-spacing:-.04em}.team-form{background:#101113;border-radius:8px;border-color:#303236}
+.create-panel input,.create-panel select,.create-panel textarea{border-radius:6px;background:#0d0e10;border-color:#393b3e;color:#f5f5f0}
+.form-actions button,.file-button{border-radius:5px;letter-spacing:.05em;font-size:11px}
+#condividi .panel{color:#b9babc!important}
+footer{padding:35px 20px 40px;color:#818387;font-size:10px;font-weight:700;letter-spacing:.18em;border-top:1px solid var(--hair);margin-top:30px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(min-width:1100px){.tour-copy h1{font-size:clamp(90px,8.5vw,124px)}}
+@media(max-width:850px){.tour-stage{min-height:370px}.tour-copy h1{font-size:clamp(52px,8.4vw,78px)}.tour-court{width:58%;right:-6%;opacity:.9}.results{grid-template-columns:1fr}}
+@media(max-width:620px){.tour-hero{padding:0 16px 16px}.tour-top{padding:10px 0}.tour-brand{font-size:12px;gap:8px}.tour-brand img{width:52px;height:34px}.tour-sponsor span{display:none}.tour-sponsor img{width:46px;height:36px}.tour-stage{display:flex;flex-direction:column;align-items:stretch;min-height:0}.tour-copy{padding:22px 0 0}.tour-kicker{font-size:9px;letter-spacing:.13em}.tour-copy h1{font-size:clamp(53px,14vw,82px);margin:18px 0 12px}.tour-copy p{font-size:13px;margin-bottom:12px}.tour-cta{font-size:9px;padding:9px 12px}.tour-court{position:relative;right:auto;top:auto;width:100%;height:auto;opacity:1;margin:-5px 0 4px}.tour-court img{width:100%;max-height:230px}.court-caption{bottom:4%;font-size:8px}.tour-stats.stats{grid-template-columns:repeat(2,1fr)}.tour-stats .stat{padding:11px 12px}.tour-stats .stat:nth-child(2){border-right:0}.tour-stats .stat:nth-child(-n+2){border-bottom:1px solid var(--hair)}.tour-stats .stat span{font-size:8px}.tour-stats .stat b{font-size:18px}nav{padding:8px 12px;gap:3px;flex-wrap:nowrap;overflow-x:auto}nav a,nav a:first-child{flex:1 0 auto;padding:8px 7px;font-size:8px;letter-spacing:.06em}.wrap>section,.wrap>details{margin-left:14px;margin-right:14px}.wrap>section{padding-top:25px}.head h2{font-size:32px}.head small{font-size:9px}.rules{grid-template-columns:1fr}.teams{grid-template-columns:1fr 30px 1fr}.vs{font-size:15px}.match{padding:12px}.admin-toggle{margin-left:14px}.tour-court .court-grid{inset:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+@media(min-width:621px){.tour-copy h1{font-size:clamp(54px,7.1vw,105px)}}
