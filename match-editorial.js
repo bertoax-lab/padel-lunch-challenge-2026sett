@@ -40,6 +40,44 @@
       .replace(/\s*;\s*/g,". ").replace(/\s*,\s*/g,", ");
     return cap(s)+".";
   }
+  const playerNotes={
+    Bertolini:"solidità da sinistra e benzina da amministrare",
+    Varzè:"crescita e capacità di incidere nei momenti chiave",
+    Gerolimich:"solidità e muro nel finale",
+    Cortellini:"fatica già vista quando si sposta a sinistra",
+    Materzanini:"gioco naturale a destra, già protagonista da MVP",
+    Girelli:"gioco naturale a sinistra",
+    Faini:"gioco naturale a destra",
+    Cerpelletti:"gioco naturale a destra",
+    Moschin:"gioco naturale a sinistra",
+    Negri:"gioco naturale a sinistra",
+    Borboni:"gioco naturale a destra",
+    Frusca:"gioco naturale a sinistra",
+    Breda:"gioco naturale a destra",
+    Mena:"gioco naturale a destra",
+    Signoroni:"gioco naturale a destra",
+    Ranieri:"gioco naturale a destra",
+    Plona:"gioco naturale a destra",
+    Volpi:"nuovo arrivato a destra"
+  };
+  function individual(m){
+    return [...m.a,...m.b].map((n,i)=>{
+      const won=(i<2)===(m.winner==="a"),note=playerNotes[n]||"";
+      const lines=won?["si prende il punto e la pagina del taccuino.","porta a casa la vittoria, con il sorriso del dopopartita."]
+        :["torna al tavolo delle trattative per la rivincita.","ha già un motivo per chiedere il prossimo incrocio."];
+      const special={
+        Bertolini:won?"la benzina basta fino al traguardo. Il distributore può aspettare.":"la spia della riserva merita un controllo.",
+        Gerolimich:won?"il muro di Gero torna a reclamare attenzione.":"il muro avrà un’altra occasione per farsi sentire.",
+        Cortellini:won?"Corte si prende la rivincita sui dubbi a sinistra.":"Corte e la sinistra hanno ancora qualche conto aperto.",
+        Materzanini:won?"Mate mette un’altra firma sul risultato.":"Mate avrà occasione di riprendersi la scena.",
+        Volpi:won?"Volpi apre la sua avventura con una vittoria.":"Volpi conserva la prima cartolina della rivincita."
+      };
+      const left=["Varzè","Girelli","Moschin","Negri","Frusca"].includes(n);
+      const sideText=note?(won?(left?"porta a casa la vittoria dal lato sinistro.":"porta a casa la vittoria dal lato destro.")
+        :(left?"dalla sinistra rimanda l’appuntamento con la vittoria.":"dalla destra avrà occasione di rifarsi.")):"";
+      return {name:n,text:special[n]||(sideText||lines[hash(n+(m.date||""))%lines.length]),note};
+    });
+  }
   function compose(m){
     const cue=clean(m.note),t=norm(cue),win=m.winner==="a"?m.a:m.b,lose=m.winner==="a"?m.b:m.a;
     const w=join(win),l=join(lose),sets=m.sets||[];
@@ -105,7 +143,7 @@
       ?pick(["Il "+decisive[0]+"-"+decisive[1]+" del terzo set consegna la vittoria a "+w+".",
               "Nel terzo set il "+decisive[0]+"-"+decisive[1]+" consegna la vittoria a "+w+"."])
       :"Il "+decisive[0]+"-"+decisive[1]+" del set "+(ci+1)+" mette al sicuro la vittoria di "+w+".";
-    return {summary,key,joke,mvp:m.mvp||"Vince lo sport"};
+    return {summary,key,joke,mvp:m.mvp||"Vince lo sport",players:individual(m)};
   }
   function get(m){
     const base=compose(m),saved=m.editorial;
