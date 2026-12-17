@@ -51,7 +51,7 @@
     racket(c,-22,105,-.48);racket(c,1102,105,.48);c.fillStyle="#ffd800";c.beginPath();c.moveTo(0,0);c.lineTo(220,0);c.lineTo(0,12);c.fill();c.beginPath();c.moveTo(1080,1080);c.lineTo(840,1080);c.lineTo(1080,1064);c.fill();
   }
   async function draw(canvas,m){
-    canvas.width=1080;canvas.height=1320;const c=canvas.getContext("2d");background(c);
+    canvas.width=1080;canvas.height=1450;const c=canvas.getContext("2d");background(c);
     const names=[...m.a,...m.b],photos=await Promise.all(names.map(n=>loadImage(custom[n]||defaultPhotos[n])));
     const logo=await loadImage("sportup-logo.jpg");
     if(logo){
@@ -80,6 +80,12 @@
       const y=1110+i*43;label(c,p.name,80,y+13,20,"#ffda00",900,"left",215);
       wrapped(c,p.text,300,y,690,39,20,"#fff",600);
     });
+    c.fillStyle="#080808";c.fillRect(0,1320,1080,130);
+    round(c,350,1310,380,115,16,"#fff","#ffda00",3);
+    const sponsor=await loadImage("algorec-logo.png");
+    label(c,"SPONSOR",375,1366,17,"#233c5c",800,"left",130);
+    if(sponsor){const scale=Math.min(170/sponsor.naturalWidth,98/sponsor.naturalHeight);const sw=sponsor.naturalWidth*scale,sh=sponsor.naturalHeight*scale;c.drawImage(sponsor,620-sw/2,1367-sh/2,sw,sh);}
+    else label(c,"ALGOREC",620,1367,24,"#233c5c",900);
     const sections=[["MVP",info.mvp],["MOMENTO CHIAVE",info.key],["NOTA FINALE",info.joke]],yy=[745,815,920],heights=[56,86,94];
     sections.forEach(([title,body],i)=>{const y=yy[i];c.strokeStyle="#454545";c.lineWidth=1;c.beginPath();c.moveTo(78,y-8);c.lineTo(1000,y-8);c.stroke();label(c,title,80,y+20,19,"#ffda00",900,"left",220);wrapped(c,body,320,y+3,675,heights[i],23,"#f2f2f2",600);});
   }
