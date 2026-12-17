@@ -9,7 +9,7 @@
     if(!cache.has(src))cache.set(src,new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;}));
     return cache.get(src);
   }
-  function savePhotos(){try{localStorage.setItem(storageKey,JSON.stringify(custom));return true;}catch(_){alert("Spazio locale insufficiente. Rimuovi alcune foto e riprova.");return false;}}
+  function savePhotos(){try{localStorage.setItem(storageKey,JSON.stringify(custom));window.dispatchEvent(new Event("sportup-photos-updated"));return true;}catch(_){alert("Spazio locale insufficiente. Rimuovi alcune foto e riprova.");return false;}}
   function readCard(card){
     if(card.dataset.match){try{return JSON.parse(decodeURIComponent(card.dataset.match));}catch(_){}}
     const teams=[...card.querySelectorAll(".teams .team")];
@@ -90,7 +90,7 @@
     sections.forEach(([title,body],i)=>{const y=yy[i];c.strokeStyle="#454545";c.lineWidth=1;c.beginPath();c.moveTo(78,y-8);c.lineTo(1000,y-8);c.stroke();label(c,title,80,y+20,19,"#ffda00",900,"left",220);wrapped(c,body,320,y+3,675,heights[i],23,"#f2f2f2",600);});
   }
   function styles(){
-    const s=document.createElement("style");s.textContent=`.poster-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.poster-btn{border:1px solid #ffd400;background:#111;color:#ffd400;border-radius:10px;padding:10px 13px;font:800 13px Arial,sans-serif;cursor:pointer}.poster-btn.primary{background:#ffd400;color:#090909}.poster-dialog{background:#101010;color:#f5f5f3;border:1px solid #4b4b4b;border-radius:18px;width:min(620px,94vw);max-height:92vh;padding:18px;overflow:auto;z-index:1000}.poster-dialog::backdrop{background:#000b}.poster-dialog h2{margin:0 0 12px;font:900 23px Arial,sans-serif;color:#ffd400}.poster-dialog canvas{width:100%;height:auto;display:block;border-radius:10px}.poster-dialog select,.poster-dialog input{max-width:100%;padding:8px;background:#222;color:white;border:1px solid #555;border-radius:8px}.poster-help{font:14px/1.45 Arial,sans-serif;color:#bbb}.poster-close{float:right}.photo-preview{width:100px;height:100px;object-fit:cover;border-radius:50%;border:2px solid #ffd400;margin:12px 0}`;document.head.appendChild(s);
+    const s=document.createElement("style");s.textContent=`.ranking-photo{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:34px;height:34px;overflow:hidden;border:1px solid #ffd400;border-radius:50%;background:#222;color:#ffd400;font-weight:800;cursor:pointer;margin-right:9px;padding:0}.ranking-photo img{width:100%;height:100%;object-fit:cover}.ranking-photo:hover,.ranking-photo:focus-visible{outline:2px solid #ffd400;outline-offset:2px}.poster-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.poster-btn{border:1px solid #ffd400;background:#111;color:#ffd400;border-radius:10px;padding:10px 13px;font:800 13px Arial,sans-serif;cursor:pointer}.poster-btn.primary{background:#ffd400;color:#090909}.poster-dialog{background:#101010;color:#f5f5f3;border:1px solid #4b4b4b;border-radius:18px;width:min(620px,94vw);max-height:92vh;padding:18px;overflow:auto;z-index:1000}.poster-dialog::backdrop{background:#000b}.poster-dialog h2{margin:0 0 12px;font:900 23px Arial,sans-serif;color:#ffd400}.poster-dialog canvas{width:100%;height:auto;display:block;border-radius:10px}.poster-dialog select,.poster-dialog input{max-width:100%;padding:8px;background:#222;color:white;border:1px solid #555;border-radius:8px}.poster-help{font:14px/1.45 Arial,sans-serif;color:#bbb}.poster-close{float:right}.photo-preview{width:100px;height:100px;object-fit:cover;border-radius:50%;border:2px solid #ffd400;margin:12px 0}`;document.head.appendChild(s);
   }
   function dialog(id,title){
     let d=document.getElementById(id);if(d)return d;d=document.createElement("dialog");d.id=id;d.className="poster-dialog";
@@ -146,8 +146,23 @@
     if(card.querySelector(".poster-actions"))return;const m=readCard(card);if(m.a?.length!==2||m.b?.length!==2||!m.sets?.length)return;
     const a=document.createElement("div");a.className="poster-actions";a.appendChild(button("Locandina WhatsApp",()=>showPoster(m),true));card.appendChild(a);
   }
+  function rankingPhotos(){
+    const body=document.querySelector("#classifica tbody");if(!body)return;
+    const decorate=()=>body.querySelectorAll("tr").forEach(row=>{
+      const cell=row.children[1],name=cell?.querySelector("b")?.textContent.trim();if(!name||cell.querySelector(".ranking-photo"))return;
+      const b=document.createElement("button");b.type="button";b.className="ranking-photo";b.title="Cambia foto di "+name;b.setAttribute("aria-label",b.title);
+      const src=custom[name]||defaultPhotos[name];
+      if(src){const im=document.createElement("img");im.src=src;im.alt="";b.appendChild(im);}
+      else b.textContent=name.slice(0,2).toUpperCase();
+      b.onclick=()=>{showPhotos(name);document.querySelector("#playerPhotoDialog .photo-content input[type=file]")?.click();};
+      cell.prepend(b);
+    });
+    decorate();new MutationObserver(decorate).observe(body,{childList:true});
+    window.addEventListener("sportup-photos-updated",()=>{body.querySelectorAll(".ranking-photo").forEach(b=>b.remove());decorate();});
+    window.addEventListener("storage",e=>{if(e.key!==storageKey)return;try{custom=JSON.parse(e.newValue||"{}")||{};}catch(_){return;}body.querySelectorAll(".ranking-photo").forEach(b=>b.remove());decorate();});
+  }
   function init(){
-    styles();document.querySelectorAll("article.match").forEach(attach);const section=document.getElementById("risultati");
+    styles();rankingPhotos();document.querySelectorAll("article.match").forEach(attach);const section=document.getElementById("risultati");
     if(section&&!document.getElementById("managePlayerPhotos")){const b=button("Foto giocatori",()=>showPhotos());b.id="managePlayerPhotos";const a=document.createElement("div");a.className="poster-actions";a.appendChild(b);const head=section.querySelector(".head");if(head)head.after(a);else section.prepend(a);}
     const list=document.querySelector(".results");if(list)new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches("article.match"))attach(n);n.querySelectorAll?.("article.match").forEach(attach);}))).observe(list,{childList:true,subtree:true});
   }
