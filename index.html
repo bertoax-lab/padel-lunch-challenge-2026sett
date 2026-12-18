@@ -153,39 +153,37 @@
     });
     m.winner=winner;
   }
+  var officialSecond={date:'',a:['Volpi','Cortellini'],b:['Borboni','Breda'],sets:[[5,7],[6,4],[6,2]],winner:'a',sameA:true,sameB:true,mvp:'',note:'Posizioni naturali registrate considerate per il calcolo.',editorial:{summary:'Volpi e Cortellini perdono il primo set al fotofinish, poi si prendono la rimonta con un 6-4 e un netto 6-2.',key:'Dopo il 5-7 iniziale, il terzo set chiude i conti.',joke:'Borboni e Breda avevano prenotato il primo set. La rimonta ha cambiato l’itinerario.'}};
   applyRecorded(officialFirst);
+  applyRecorded(officialSecond);
   var initialPlayers=JSON.parse(JSON.stringify(players));
   var saved=null,showOfficial=true;
-  function isFirst(m){
-    if(!m||!Array.isArray(m.a)||!Array.isArray(m.b))return false;
+  function sameRecorded(m,official){
+    if(!m||!Array.isArray(m.a)||!Array.isArray(m.b)||!Array.isArray(m.sets))return false;
     var side=function(x,y){return x.slice().sort().join('|')===y.slice().sort().join('|')};
-    return ((side(m.a,officialFirst.a)&&side(m.b,officialFirst.b))||(side(m.b,officialFirst.a)&&side(m.a,officialFirst.b)))&&JSON.stringify(m.sets)===JSON.stringify(officialFirst.sets) ||
-      ((side(m.a,officialFirst.b)&&side(m.b,officialFirst.a))&&JSON.stringify((m.sets||[]).map(function(x){return [x[1],x[0]]}))===JSON.stringify(officialFirst.sets));
+    return (side(m.a,official.a)&&side(m.b,official.b)&&JSON.stringify(m.sets)===JSON.stringify(official.sets)) ||
+      (side(m.a,official.b)&&side(m.b,official.a)&&JSON.stringify(m.sets.map(function(x){return [x[1],x[0]]}))===JSON.stringify(official.sets));
   }
   try{
     saved=JSON.parse(localStorage.getItem(storeKey)||'null');
-    if(saved&&(saved.seedVersion===1||saved.seedVersion===2)&&saved.seedDate)officialFirst.date=saved.seedDate;
-    if(saved&&saved.seedVersion===1&&Array.isArray(saved.matches)&&saved.matches.every(function(m){return typeof m.sameA==='boolean'&&typeof m.sameB==='boolean'&&Array.isArray(m.a)&&Array.isArray(m.b)&&m.a.concat(m.b).every(function(n){return !!players[n]})&&Array.isArray(m.sets)})){
-      players=JSON.parse(JSON.stringify(initialPlayers));
-      saved.matches.forEach(function(m){m.weights=Object.assign({},defaults);applyRecorded(m)});
-      saved.players=players;saved.seedVersion=2;
-      localStorage.setItem(storeKey,JSON.stringify(saved));
-    }
-    if(saved&&saved.seedVersion!==1&&saved.seedVersion!==2&&Array.isArray(saved.matches)){
-      var first=saved.matches[0],rest=first&&isFirst(first)?saved.matches.slice(1):saved.matches.slice();
-      if((!first||isFirst(first))&&rest.every(function(m){return typeof m.sameA==='boolean'&&typeof m.sameB==='boolean'&&Array.isArray(m.a)&&Array.isArray(m.b)&&m.a.concat(m.b).every(function(n){return !!players[n]})&&Array.isArray(m.sets)})){
-        if(first&&first.date)officialFirst.date=first.date;
+    if(saved&&saved.seedDate)officialFirst.date=saved.seedDate;
+    if(saved&&Array.isArray(saved.matches)){
+      var first=saved.matches.find(function(m){return sameRecorded(m,officialFirst)});
+      if(first&&first.date)officialFirst.date=first.date;
+      var second=saved.matches.find(function(m){return sameRecorded(m,officialSecond)});
+      if(second&&second.date)officialSecond.date=second.date;
+      if(saved.seedSecondDate)officialSecond.date=saved.seedSecondDate;
+      var rest=saved.matches.filter(function(m){return !sameRecorded(m,officialFirst)&&!sameRecorded(m,officialSecond)});
+      var valid=rest.every(function(m){return typeof m.sameA==='boolean'&&typeof m.sameB==='boolean'&&Array.isArray(m.a)&&Array.isArray(m.b)&&m.a.length===2&&m.b.length===2&&m.a.concat(m.b).every(function(n){return !!players[n]})&&Array.isArray(m.sets)&&m.sets.length===3&&m.sets.every(function(s){return Array.isArray(s)&&s.length===2})});
+      if(valid){
         players=JSON.parse(JSON.stringify(initialPlayers));
         rest.forEach(applyRecorded);
-        saved={players:players,matches:rest,seedVersion:2,seedDate:officialFirst.date};
+        saved={players:players,matches:rest,seedVersion:3,seedDate:officialFirst.date,seedSecondDate:officialSecond.date};
         localStorage.setItem(storeKey,JSON.stringify(saved));
-      }else{
-        // Conserva i dati locali quando mancano informazioni per un ricalcolo fedele.
-        showOfficial=false;baseMatches=0;
-      }
+      }else{showOfficial=false;baseMatches=0;}
     }
-  }catch(e){}
-  if(showOfficial)baseMatches=1;
+  }catch(e){if(saved){showOfficial=false;baseMatches=0;}}
+  if(showOfficial)baseMatches=2;
   function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
   function fillSelect(select,placeholder){select.innerHTML='<option value="">'+placeholder+'</option>';Object.keys(players).sort().forEach(function(name){select.add(new Option(name+'',name))})}
   ['a1','a2','b1','b2','matchMvp'].forEach(function(id){fillSelect(document.getElementById(id),id==='matchMvp'?'Seleziona MVP':'Seleziona giocatore')});
@@ -226,7 +224,7 @@
     return '<article class="match" data-match="'+encodeURIComponent(JSON.stringify(match))+'"><div class="date">'+fmtDate(match.date)+'</div><div class="teams">'+team(match.a,'a')+'<div class="vs">VS</div>'+team(match.b,'b')+'</div><div class="score">'+scores+'</div>'+extra+'</article>';
   }
   function persist(){
-    var data={players:players,matches:(saved&&Array.isArray(saved.matches)?saved.matches:[])};if(showOfficial){data.seedVersion=2;data.seedDate=officialFirst.date;}
+    var data={players:players,matches:(saved&&Array.isArray(saved.matches)?saved.matches:[])};if(showOfficial){data.seedVersion=3;data.seedDate=officialFirst.date;data.seedSecondDate=officialSecond.date;}
     localStorage.setItem(storeKey,JSON.stringify(data));saved=data;
   }
   function renderSaved(){
@@ -243,7 +241,7 @@
       document.querySelector('#classifica .head .upd').innerHTML='Aggiornata al<br><b>'+fmtDate(latest.date)+'</b>';
     }
   }
-  if(showOfficial){document.querySelector('.empty-results')?.remove();matchList.insertAdjacentHTML('afterbegin',card(officialFirst));updateRanking();document.querySelectorAll('.stats .stat b')[1].textContent=baseMatches;document.querySelector('#risultati .head .upd').innerHTML=baseMatches+' match<br><b>registrati</b>';}
+  if(showOfficial){document.querySelector('.empty-results')?.remove();matchList.insertAdjacentHTML('afterbegin',card(officialFirst));matchList.insertAdjacentHTML('afterbegin',card(officialSecond));updateRanking();document.querySelectorAll('.stats .stat b')[1].textContent=baseMatches;document.querySelector('#risultati .head .upd').innerHTML=baseMatches+' match<br><b>registrati</b>';}
   renderSaved();
   if(!showOfficial){var warning=document.getElementById('formMessage');warning.className='form-message error';warning.textContent='Questo browser contiene altre partite senza dati di posizione sufficienti per il ricalcolo. Esporta i dati prima di modificarli.';}
   document.getElementById('matchForm').addEventListener('submit',function(ev){
