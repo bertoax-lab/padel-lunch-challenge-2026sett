@@ -37,30 +37,7 @@
   <a class="tour-cta" href="#classifica">ESPLORA LA CLASSIFICA <span aria-hidden="true">↗</span></a></div>
   <div class="tour-court" aria-hidden="true"><div class="court-grid"></div><img src="tour-court.svg?v=2" alt=""><span class="court-caption">SPORT UP <b> / </b> COURT 01</span></div></div>
   <div class="stats tour-stats"><div class="stat"><span>Ultimo aggiornamento</span><b>16 DIC</b></div><div class="stat"><span>Partite giocate</span><b>1</b></div><div class="stat"><span>Qualificazione</span><b>TOP 10</b></div><div class="stat"><span>Minimo partite</span><b>8</b></div></div>
-</header><nav><a href="#classifica">CLASSIFICA</a><a href="#risultati">RISULTATI</a><a href="#finalsDraw">FINALS</a><a href="#sorteggio">SORTEGGIO</a><a href="#regolamento">REGOLAMENTO</a><a href="#condividi">CONDIVIDI</a></nav>
-<section id="finalsDraw" class="draw-section">
-  
-  <div class="draw-shell">
-    <p class="draw-intro"><strong style="color:#ffd400">23 DICEMBRE 2026 · ORE 14:30</strong><br>Negri / Bertolini e Varzè / Faini sono già in semifinale. Il sorteggio abbina le altre quattro coppie nei quarti e assegna le due semifinali.</p>
-    <div class="draw-actions">
-      <button type="button" class="draw-primary" id="finalsGenerate">GENERA TABELLONE</button>
-      <button type="button" class="draw-secondary" id="finalsCopy" hidden>COPIA PER WHATSAPP</button>
-      <button type="button" class="draw-secondary" id="finalsReset" hidden>ANNULLA SORTEGGIO</button>
-    </div>
-    <p id="finalsStatus" role="status" aria-live="polite" class="draw-status"></p>
-    <div id="finalsOutput" class="finals-grid"></div>
-    <textarea id="finalsFallback" rows="8" hidden aria-label="Tabellone da copiare"></textarea>
-    <p class="draw-legend">Il sorteggio viene conservato su questo dispositivo. Copialo nel gruppo per condividerlo con tutti. Ranieri è assente per infortunio.</p>
-  </div>
-</section>
-<style>
-.finals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.finals-card{display:grid;gap:8px;align-content:center;border:1px solid #ffd40055;background:#101110;border-radius:10px;padding:16px;text-align:center}
-.finals-card small,.finals-card span{color:#ffd400;font-weight:900;letter-spacing:.1em;font-size:11px}
-.finals-card b{color:#fff;font-size:16px}
-#finalsDraw .draw-legend{color:#aaa;font-size:12px;line-height:1.5}
-.draw-primary:disabled{opacity:.55;cursor:default}
-</style>
+</header><nav><a href="#classifica">CLASSIFICA</a><a href="#risultati">RISULTATI</a><a href="#sorteggio">SORTEGGIO</a><a href="#regolamento">REGOLAMENTO</a><a href="#condividi">CONDIVIDI</a></nav>
 <section id="sorteggio" class="draw-section">
   <div class="head"><div><small>Sport Up · Match desk</small><h2>Sorteggio campi</h2></div></div>
   <div class="draw-shell">
@@ -155,7 +132,6 @@
 <script src="sportup-sync.js?v=1"></script>
 <script>
 (async function(){
-  var storeKey='sportup-padel-lunch-finals-20261216';
   var tbody=document.querySelector('#classifica tbody');
   var matchList=document.querySelector('.results');
   var baseMatches=2;
@@ -367,5 +343,4 @@
 </script>
 <script src="match-posters.js?v=ranking-photos-1"></script>
 <script src="sportup-draw.js?v=1"></script>
-<script src="sportup-finals.js?v=1"></script>
 </body></html>
