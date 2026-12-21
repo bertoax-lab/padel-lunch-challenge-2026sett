@@ -4,7 +4,12 @@
   const key="sportup-private-profiles-v1";
   let data={};try{data=JSON.parse(localStorage.getItem(key)||"{}")}catch(_){}
   const fields=["name","bio","position","shot","weakness","style","anecdote","winLine","lossLine"];
-  function get(n){return Object.prototype.hasOwnProperty.call(data,n)?data[n]:null}
+  function get(n){
+    if(Object.prototype.hasOwnProperty.call(data,n))return data[n];
+    const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+    const q=norm(n),matches=Object.keys(data).filter(k=>norm(k)===q||norm(k).split(/\s+/).at(-1)===q||q.split(/\s+/).at(-1)===norm(k));
+    return matches.length===1?data[matches[0]]:null;
+  }
   function line(n,won){const p=get(n);return (won?p?.winLine:p?.lossLine)||(won?"porta a casa la vittoria.":"avrà occasione di rifarsi alla prossima.")}
   function init(){
     const input=document.getElementById("privateProfilesImport"),status=document.getElementById("privateProfilesStatus");if(!input)return;
