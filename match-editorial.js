@@ -1,125 +1,190 @@
 /* Cronaca del Padel Lunch Challenge */
-(function sportUpEditorial(){
+(function(){
   "use strict";
-  const aliases={Bertolini:["berto","berto lini"],Materzanini:["mate"],Gerolimich:["gero"],Cortellini:["corte"],Moschin:["mosch"],Signoroni:["signo"],Varzè:["varze"]};
   const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const join=a=>a.join(" e ");
-  const clean=s=>String(s||"").replace(/[()]/g," ").replace(/\s+/g," ").trim().replace(/[.!?,;:]+$/,"");
+  const clean=s=>String(s||"").replace(/[()\r\n]/g," ").replace(/\s+/g," ").trim().replace(/[.!?,;:]+$/,"");
   const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
-  function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h;}
-  function mentions(cue,m){
-    const text=norm(cue),out=[];
-    [...m.a,...m.b].forEach((name,i)=>{
-      const words=[name,...(aliases[name]||[])].map(norm);
-      words.forEach(word=>{
-        const re=new RegExp("(^|[^a-z])"+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=$|[^a-z])","g");
-        const hit=re.exec(text);if(hit)out.push({name,side:i<2?"a":"b",pos:hit.index+hit[1].length});
-      });
-    });
-    return out.sort((a,b)=>a.pos-b.pos).filter((x,i,a)=>a.findIndex(y=>y.name===x.name)===i);
+  const sentence=s=>s?cap(clean(s))+".":"";
+  const join=a=>a.join(" e ");
+  const aliases={Bertolini:["berto"],Materzanini:["mate"],Gerolimich:["gero"],Cortellini:["corte"],Moschin:["mosch"],Signoroni:["signo"],"Varzè":["varze"]};
+  function names(n){return [...new Set([n,n.split(" ").at(-1),...(aliases[n]||[])])];}
+  function mentions(s,n){return names(n).some(a=>new RegExp("(^|[^a-z])"+norm(a).replace(/[.*+?^$|[\]\\]/g,"\\$&")+"(?=$|[^a-z])").test(norm(s)));}
+  function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+  function picker(seed){let i=0;return a=>a[hash(seed+"|"+(i++))%a.length];}
+  function profile(n){
+    for(const a of names(n)){const p=window.SportUpPrivateProfiles?.get(a);if(p)return p;}
+    return null;
   }
-  function actorFor(cue,m,matchIndex){
-    const found=mentions(cue,m);if(!found.length)return "";
-    const before=found.filter(x=>x.pos<=matchIndex+2);
-    const chosen=before.length?before[before.length-1]:found[0];
-    const partner=before.find(x=>x.side===chosen.side&&x.name!==chosen.name&&Math.abs(x.pos-chosen.pos)<30);
-    return partner?join(found.filter(x=>x.side===chosen.side&&(x.name===chosen.name||x.name===partner.name)).map(x=>x.name)):chosen.name;
+  // Only sporting information is used. Personal anecdotes and private notes stay local.
+  const skills=[
+    {re:/vibor|víbor/,name:"vibora",win:["la vibora trova spazio anche nel risultato","la vibora resta una firma riconoscibile"],loss:["la vibora resta un marchio di fabbrica, la rivincita è aperta","la vibora ha ancora argomenti da spendere alla prossima"]},
+    {re:/smash|schiacci|martello/,name:"smash",win:["lo smash ha il suo posto d’onore in questa vittoria","il braccio sullo smash merita una riga di cronaca"],loss:["lo smash non basta a cambiare il verdetto di oggi","il braccio sullo smash avrà presto un’altra occasione"]},
+    {re:/volle|volee|volley/,name:"volée",win:["la volée accompagna il successo","a rete la volée è un bel biglietto da visita"],loss:["la volée resta un’arma da ritrovare nella rivincita","a rete la volée promette altri capitoli"]},
+    {re:/pallonett|\blob\b/,name:"pallonetto",win:["il pallonetto aggiunge una nota di fantasia al successo","il pallonetto è una firma che si riconosce"],loss:["il pallonetto merita un altro appuntamento con il tabellone","la fantasia del pallonetto avrà occasione di rifarsi"]},
+    {re:/uscita di parete|vetro|parete/,name:"uscita di parete",win:["l’uscita di parete si prende una menzione speciale","con il vetro ha un rapporto da vecchia conoscenza"],loss:["l’uscita di parete resta nel taccuino per la rivincita","il vetro conosce già il nome, il tabellone oggi è più severo"]},
+    {re:/corsa|difensiv|difesa|recuper|resistenz/,name:"difesa",win:["la vocazione difensiva trova il suo premio","la corsa è una firma riconoscibile anche in questa vittoria"],loss:["la corsa avrà altri chilometri da mettere a frutto","la difesa non chiude il conto, appuntamento alla prossima"]},
+    {re:/tecnic|ordinat|pulit|precision|contro.?balzo/,name:"tecnica",win:["ordine e tecnica firmano il successo","la pulizia del gioco si abbina al risultato"],loss:["la tecnica resta un buon punto di partenza per il riscatto","ordine e precisione chiedono un secondo appuntamento"]},
+    {re:/aggressiv|attacc|rete/,name:"attacco",win:["la vocazione offensiva si prende la copertina","la rete resta il suo territorio preferito"],loss:["l’istinto offensivo avrà altre occasioni","la rete aspetta già la prossima sfida"]}
+  ];
+  const variations={
+    vibora:[["la vibora mette la firma sul successo","la sua vibora merita il titolo in prima pagina"],["la vibora dovrà aspettare la prossima copertina","la vibora resta nel mirino per la rivincita"]],
+    smash:[["sullo smash il braccio trova il suo spazio","il capitolo smash si chiude con una vittoria"],["lo smash non riscrive il risultato, il prossimo capitolo è già aperto","il braccio sullo smash avrà una nuova occasione"]],
+    "volée":[["la volée accompagna il risultato dalla parte della rete","la mano a rete merita una riga di elogio"],["la mano a rete cerca un’altra occasione","la volée conserva il suo appuntamento con il riscatto"]],
+    pallonetto:[["la fantasia del pallonetto trova il sorriso del risultato","con il pallonetto ha un biglietto da visita tutto suo"],["il pallonetto avrà un’altra pagina da scrivere","la fantasia resta il punto da cui ripartire"]],
+    "uscita di parete":[["il dialogo con il vetro si chiude dalla parte vincente","l’uscita di parete resta la sua firma"],["il vetro conosce la strada della rivincita","l’uscita di parete è già pronta per un nuovo capitolo"]],
+    difesa:[["la corsa ha ancora benzina per festeggiare","la difesa chiude il conto dalla parte giusta"],["la difesa prenota altri chilometri per la rivincita","le gambe avranno un nuovo capitolo da percorrere"]],
+    tecnica:[["il gioco ordinato incassa anche il risultato","la precisione si accompagna alla vittoria"],["il taccuino resta aperto alla voce precisione","la tecnica avrà un’altra occasione per fare ordine"]],
+    attacco:[["l’istinto offensivo si gode il risultato","la rete è un ottimo indirizzo per festeggiare"],["l’attacco avrà un’altra occasione per prendersi la rete","la vocazione offensiva non ha finito di scrivere la storia"]]
+  };
+  skills.forEach(s=>{const more=variations[s.name];if(more){s.win.push(...more[0]);s.loss.push(...more[1]);}});
+  function skillFor(n,m){
+    const p=profile(n);
+    const cue=clean(m.note);
+    const parts=cue.split(/[.!?;]|\s*,\s*/);
+    const own=parts.filter(s=>mentions(s,n)).join(" ");
+    return skills.find(s=>s.re.test(norm(own)))||
+      skills.find(s=>s.re.test(norm([p?.shot,p?.style].join(" "))));
   }
-  function polish(cue,m){
-    let s=clean(cue);
-    [...m.a,...m.b].forEach(n=>(aliases[n]||[]).forEach(a=>{
-      s=s.replace(new RegExp("\\b"+a+"\\b","gi"),n);
-    }));
-    s=s.replace(/\bsi è fatto male\b/gi,"ha accusato un infortunio").replace(/\bfa un sacco di errori\b/gi,"accumula errori a raffica")
-      .replace(/\bnon ne prende una\b/gi,"fatica a trovare le misure").replace(/\bnon prende una palla\b/gi,"fatica a intercettare la palla")
-      .replace(/\bsono partiti forte\b/gi,"partono a tutta velocità").replace(/\bpartono forte\b/gi,"partono con il piede sull’acceleratore")
-      .replace(/\bla ribaltano\b/gi,"completano la rimonta").replace(/\bla ribalta\b/gi,"completa la rimonta")
-       .replace(/\b([\p{L}]+(?:\s+e\s+[\p{L}]+)?)\s+smash\s+potentissimo\b/giu,"lo smash di $1 fa tremare il vetro")
-      .replace(/\bsono stanchi\b/gi,"mostrano qualche segno di stanchezza")
-      .replace(/\bnn\b/gi,"non").replace(/\bvs\b/gi,"contro")
-      .replace(/\s*;\s*/g,". ").replace(/\s*,\s*/g,", ");
-    return cap(s)+".";
+  function facts(m){
+    const sets=m.sets||[],win=m.winner==="b"?m.b:m.a,lose=m.winner==="b"?m.a:m.b;
+    const wg=s=>m.winner==="b"?s[1]:s[0],lg=s=>m.winner==="b"?s[0]:s[1];
+    const won=s=>wg(s)>lg(s);
+    let count=0,dec=sets.length-1;sets.forEach((s,i)=>{if(won(s)&&++count===2)dec=i;});
+    dec=Math.max(0,dec);
+    const rally=sets.length>1&&!won(sets[0])&&dec>=2;
+    const tight=sets.filter(s=>Math.abs(s[0]-s[1])<=2).length;
+    const tb=sets.filter(s=>Math.max(...s)===7&&Math.min(...s)===6).length;
+    return {sets,win,lose,w:join(win),l:join(lose),dec,rally,tight,tb,wg,lg};
   }
-  function individual(m){
-    return [...m.a,...m.b].map((n,i)=>{
-      const won=(i<2)===(m.winner==="a");
-      const profile=window.SportUpPrivateProfiles?.get(n);
-      const text=profile?window.SportUpPrivateProfiles.line(n,won):
-        (won?"porta a casa la vittoria, con il sorriso del dopopartita.":"torna al tavolo delle trattative per la rivincita.");
-      return {name:n,text,note:profile?.style||""};
+  function cueText(note,pick,roster){
+    let s=clean(note);
+    if(!s||/^(posizioni naturali|bertolini in posizione naturale|posizione naturale|nessun commento)/i.test(s))return "";
+    s=s.replace(/\bnn\b/gi,"non").replace(/\bvs\b/gi,"contro")
+      .replace(/\bsi innervosisce sempre\b/gi,"deve fare i conti anche con la tensione")
+      .replace(/\b(?:l['’]hanno|la hanno) ribaltata\b/gi,"hanno completato la rimonta")
+      .replace(/\b(?:l['’]ha|la ha) ribaltata\b/gi,"ha completato la rimonta")
+      .replace(/\b(?:non ne prende una|non prende una palla)\b/gi,"fatica a trovare le misure")
+      .replace(/\bfa un sacco di errori\b/gi,"accumula errori")
+      .replace(/\basfaltano\b/gi,"superano con autorità");
+    // Rewrite only clear, affirmative descriptions. Keep the rest of the supplied detail.
+    const named=roster.filter(n=>mentions(s,n));
+    if(named.length===1&&!/[;,!?]|\b(non|mai|senza|nessun|forse|ma|però|pero|mentre|e poi)\b/i.test(s)){
+      const n=named[0],q=norm(s);
+      if(/smash (forte|potente|potentissimo)|spacca.*pallin/.test(q))return pick([
+        "Sul taccuino spicca lo smash di "+n+", colpo da tenere d’occhio.",
+        "Lo smash di "+n+" si prende la prima riga della cronaca.",
+        "Il braccio di "+n+" sullo smash merita una menzione speciale."
+      ]);
+      if(/accumula errori|sbaglia molto|troppi errori/.test(q))return pick([
+        "Qualche errore di troppo per "+n+", che lascia punti preziosi per strada.",
+        "Il taccuino registra diversi errori di "+n+"."
+      ]);
+      if(/si innervosisce|nervos[oa]|tension/.test(q))return pick([
+        "Per "+n+" c’è da gestire anche la tensione.",
+        "Nel racconto di "+n+" entra in gioco pure la tensione."
+      ]);
+      if(/pallonetto|lob/.test(q))return pick([
+        "Il pallonetto di "+n+" è uno dei colpi segnalati in questa sfida.",
+        "Tra i passaggi da raccontare ci sono i pallonetti di "+n+"."
+      ]);
+      if(/vol[eé]e|volee|volley/.test(q))return pick([
+        "A rete spicca la volée di "+n+".",
+        "La volée di "+n+" merita una riga sul taccuino."
+      ]);
+    }
+    return sentence(s);
+  }
+  function individual(m,f,pick){
+    const used=new Set();
+    return [...m.a,...m.b].map(n=>{
+      const won=f.win.includes(n),skill=skillFor(n,m);
+      const pg=(m.a.includes(n)?m.a:m.b),partner=pg.find(x=>x!==n);
+      const options=skill?(won?skill.win:skill.loss).map(x=>x+"."):[];
+      const resultOptions=won?[
+        "porta a casa il risultato insieme a "+partner+".",
+        "si gode il successo ottenuto con "+partner+".",
+        "mette in archivio una vittoria da condividere con "+partner+".",
+        "chiude la giornata dalla parte giusta del tabellone con "+partner+"."
+      ]:[
+        "con "+partner+" dovrà prenotare la rivincita.",
+        "esce dal campo con "+partner+" e una sfida ancora da riaprire.",
+        "ritroverà "+partner+" alla prossima occasione per il riscatto.",
+        "lascia il successo agli avversari e conserva la voglia di rivincita con "+partner+"."
+      ];
+      let line=options.length?pick(options):pick(resultOptions);
+      if(used.has(line))line=pick(resultOptions);
+      used.add(line);
+      return {name:n,text:line};
     });
   }
   function compose(m){
-    const cue=clean(m.note),t=norm(cue),win=m.winner==="a"?m.a:m.b,lose=m.winner==="a"?m.b:m.a;
-    const w=join(win),l=join(lose),sets=m.sets||[];
-    const won=s=>m.winner==="a"?s[0]>s[1]:s[1]>s[0];
-    let count=0,ci=Math.max(0,sets.length-1);
-    sets.forEach((s,i)=>{if(won(s)&&++count===2)ci=i;});
-    const decisive=sets[ci]||[0,0],firstLost=sets.length>1&&!won(sets[0]);
-    const seed=hash([m.date,w,l,cue,JSON.stringify(sets)].join("|"));
-    const pick=a=>a[seed%a.length];
-    const result=firstLost&&ci>=2
-      ?pick([l+" mettono le mani sul primo set. "+w+" cambiano passo e si prendono la partita.",
-             "Il primo set sorride a "+l+", poi "+w+" riaprono il conto e completano la rimonta."])
-      :ci===1
-      ?pick([w+" prendono il controllo della sfida con i primi due set.",
-             "Il ritmo è di "+w+", che chiudono i conti già al secondo set."])
-      :pick([w+" portano a casa la sfida contro "+l+".",
-             "Il tabellino premia "+w+" dopo il confronto con "+l+"."]);
-    const patterns=[
-      {re:/rimont|ribalt|capovol|svantagg/,lead:(a)=>"La rimonta è il tema della sfida.",
-       jokes:a=>["Il finale ha cambiato proprietario senza passare dal notaio.","Il primo set aveva scritto una storia. Il finale ha chiesto la seconda stesura."]},
-      {re:/parton|partit[oi] fort|partenza|inizia|subito fort|primo set/,lead:a=>"La partenza di "+a+" alza subito il ritmo della sfida.",
-       jokes:a=>["Il motore era già caldo quando gli altri cercavano ancora le chiavi.","Il riscaldamento, a quanto pare, era stato preso molto sul serio."]},
-      {re:/error|sbagli|regal|gratuit/,lead:a=>"Gli errori di "+a+" entrano di diritto nel tabellino.",
-       jokes:a=>["Il servizio omaggi ha avuto una giornata intensa.","Il mirino merita un appuntamento dal tecnico."]},
-      {re:/smash|schiacci/,lead:a=>"Lo smash di "+a+" si prende la scena.",
-       jokes:a=>["La palla alta è un invito a cena che "+a+" prende molto sul serio.","A quelle altezze serviva il permesso di sorvolo."]},
-      {re:/vol[eé]|a volo|rete/,lead:a=>"Il gioco a rete di "+a+" lascia il segno.",
-       jokes:a=>["La rete di "+a+" oggi avrebbe meritato un contratto di affitto.","A rete c’era una stanza con vista sul punto."]},
-      {re:/vetro|paret|sponda/,lead:a=>"Il vetro accompagna il gioco di "+a+".",
-       jokes:a=>["Il vetro di "+a+" si candida al premio fedeltà.","Il vetro ha ricevuto più visite del bar a fine partita."]},
-      {re:/serviz|battut|servir/,lead:a=>"Il servizio di "+a+" è uno dei temi della partita.",
-       jokes:a=>["Al servizio di "+a+" serviva il timbro della dogana prima di ogni palla.","Il servizio di "+a+" ha occupato parecchie righe del taccuino."]},
-      {re:/stanc|fiato|fatica|sfiat|gambe pesant/,lead:a=>"La fatica di "+a+" accompagna la partita fino al finale.",
-       jokes:a=>["Il fiato di "+a+" ha chiesto un cambio campo tutto suo.","Le gambe di "+a+" stanno già trattando il recupero con il divano."]},
-      {re:/lob|pallonett/,lead:a=>"I pallonetti di "+a+" allungano il campo.",
-       jokes:a=>["Con "+a+" la palla ha scelto il panorama dall’alto.","I pallonetti di "+a+" hanno prenotato il piano superiore."]},
-      {re:/equilibr|tirat|punto a punto|lottat|combatt/,lead:a=>"La resistenza di "+a+" racconta una sfida combattuta.",
-       jokes:a=>["Il tabellone ha tenuto tutti in ostaggio fino all’ultima riga.","Nessuno voleva cedere un metro. Il cambio campo è stato il momento più diplomatico."]},
-      {re:/domin|travolg|asfalt|facile|nett/,lead:a=>"Il ritmo di "+a+" è al centro del racconto.",
-       jokes:a=>["Oggi la partita ha avuto meno suspense di un preventivo già firmato.","Il tabellone ha chiesto agli avversari di ripassare alla prossima occasione."]}
+    const f=facts(m),{w,l,win,lose,sets,dec,rally,tight,tb,wg,lg}=f;
+    const pick=picker([m.date,...m.a,...m.b,JSON.stringify(sets),m.note,m.mvp].join("|"));
+    let opening;
+    if(rally)opening=pick([
+      "Dopo il primo set di "+l+", "+w+" cambiano il corso della partita.",
+      l+" si prendono il primo set, poi "+w+" riscrivono il finale con due parziali a favore.",
+      "La rimonta porta la firma di "+w+", che recuperano dopo il primo parziale vinto da "+l+"."
+    ]);
+    else if(tight>=2)opening=pick([
+      w+" superano "+l+" in una sfida dai margini ridotti.",
+      "Tra un set e l’altro c’è poco spazio per distrarsi. "+w+" hanno la meglio su "+l+".",
+      "Il tabellone resta in bilico a lungo, poi premia "+w+" contro "+l+"."
+    ]);
+    else if(sets.every(s=>wg(s)>lg(s)))opening=pick([
+      w+" tengono il comando dei parziali contro "+l+".",
+      "Una vittoria costruita set dopo set per "+w+" contro "+l+".",
+      w+" si prendono la sfida con "+l+" senza cedere un parziale."
+    ]);
+    else opening=pick([
+      w+" trovano la vittoria contro "+l+".",
+      "La sfida tra "+w+" e "+l+" si chiude a favore dei primi.",
+      "Il risultato premia "+w+" nel confronto con "+l+"."
+    ]);
+    const cue=cueText(m.note,pick,[...m.a,...m.b]);
+    const summary=cue?cue+" "+opening:opening;
+    const last=sets[dec]||[0,0],score=wg(last)+"-"+lg(last);
+    const key=dec>=2?pick([
+      "Il "+score+" del terzo set consegna la vittoria a "+w+".",
+      "Tutto si decide nel terzo parziale, chiuso "+score+" da "+w+"."
+    ]):pick([
+      "Il "+score+" del secondo set mette al sicuro il successo di "+w+".",
+      "Con il "+score+" del secondo set "+w+" si assicurano la vittoria."
+    ]);
+    const jokes=rally?[
+      "Il primo set aveva scritto il titolo. "+w+" hanno chiesto una seconda edizione.",
+      "A "+l+" il vantaggio iniziale non è bastato. La rivincita ha già un buon motivo per esistere.",
+      "La sceneggiatura sembrava pronta dopo il primo set. "+w+" avevano un finale diverso."
+    ]:tb?[
+      "Con "+tb+" tie-break sul tabellone, anche il cronista ha tenuto la penna in tensione.",
+      "Il tie-break ha il raro talento di far sembrare lunghissimo anche il tragitto verso il cambio campo.",
+      "Il 7-6 è il numero preferito di chi ama la suspense. Oggi ha avuto il suo spazio."
+    ]:tight>=2?[
+      "Il margine è così piccolo che al tabellone servirebbe una lente d’ingrandimento.",
+      "Nessuno aveva voglia di concedere sconti. Il cambio campo è stato il momento più tranquillo.",
+      "La rivincita ha già tutte le credenziali per un altro capitolo."
+    ]:dec>=2?[
+      "Tre set per arrivare al verdetto. Il cronista ringrazia per il materiale in più.",
+      "Il terzo set ha tolto al tabellone ogni possibilità di farci andare via in anticipo.",
+      "La partita ha chiesto un capitolo supplementare e se l’è preso."
+    ]:[
+      "Il servizio omaggi oggi non ha lasciato molte tracce nel tabellino.",
+      "Il cronista aveva preparato una pagina per il terzo set. È rimasta a prendere polvere.",
+      "Il tabellone chiude il conto, la rivincita apre già il prossimo."
     ];
-    let theme=null,hit=null;
-    for(const p of patterns){const h=p.re.exec(t);if(h){theme=p;hit=h;break;}}
-    let summary=result,joke;
-    if(theme){
-      const actor=actorFor(cue,m,hit.index)||"chi era in campo";
-      
-      const line=polish(cue,m);
-      summary=line+" "+(firstLost&&ci>=2&&/rimont|ribalt|capovol/.test(t)
-        ?w+" completano l’opera al terzo set.":result);
-      joke=pick(theme.jokes(actor));
-    }else if(cue){
-      summary=polish(cue,m)+" "+result;
-      joke=pick(["Il taccuino si chiude con il sorriso di "+w+".",
-        l+" hanno già un ottimo argomento per chiedere la rivincita."]);
-    }else{
-      joke=ci>=2?pick(["Il terzo set ha presentato il conto. "+l+" chiedono lo scontrino per la rivincita.",
-        "La rivincita è già in lista d’attesa per "+l+"."])
-        :pick(["Il servizio omaggi oggi è rimasto chiuso per ferie.",
-        l+" tornano al tavolo delle trattative per la rivincita."]);
-    }
-    const key=ci>=2
-      ?pick(["Il "+decisive[0]+"-"+decisive[1]+" del terzo set consegna la vittoria a "+w+".",
-              "Nel terzo set il "+decisive[0]+"-"+decisive[1]+" consegna la vittoria a "+w+"."])
-      :"Il "+decisive[0]+"-"+decisive[1]+" del set "+(ci+1)+" mette al sicuro la vittoria di "+w+".";
-    return {summary,key,joke,mvp:m.mvp||"Vince lo sport",players:individual(m)};
+    return {version:2,summary,key,joke:pick(jokes),mvp:m.mvp||"Vince lo sport",players:individual(m,f,pick)};
   }
   function get(m){
-    const base=compose(m),saved=m.editorial;
-    if(saved)for(const k of ["summary","key","joke"])if(typeof saved[k]==="string"&&saved[k].trim())base[k]=clean(saved[k])+(/[.!?]$/.test(saved[k].trim())?"":".");
-    return base;
+    const saved=m.editorial;
+    if(saved?.version===2){
+      const c=compose(m);
+      for(const k of ["summary","key","joke","mvp"])if(typeof saved[k]==="string"&&saved[k])c[k]=saved[k];
+      if(Array.isArray(saved.players)&&saved.players.length===4)c.players=saved.players;
+      return c;
+    }
+    const c=compose(m);
+    if(saved&&!clean(m.note))for(const k of ["summary","key","joke"])if(typeof saved[k]==="string"&&saved[k])c[k]=saved[k];
+    return c;
   }
   let dirty={};
   function formMatch(){
@@ -147,7 +212,7 @@
     const input=document.getElementById("matchNote"),form=document.getElementById("matchForm");
     if(!input||!form)return;
     const d=document.createElement("details");d.id="editorialPreview";d.className="editorial-preview";
-    d.innerHTML='<summary>Anteprima della cronaca</summary><p class="editorial-hint">Seleziona i giocatori e inserisci i tre set per vedere la bozza.</p><div class="editorial-fields" hidden><label>Cronaca<textarea data-field="summary" maxlength="400"></textarea></label><label>Momento chiave<textarea data-field="key" maxlength="220"></textarea></label><label>Nota finale<textarea data-field="joke" maxlength="220"></textarea></label><button type="button" class="secondary editorial-reset">RIGENERA LA BOZZA</button></div>';
+    d.innerHTML='<summary>Anteprima della cronaca</summary><p class="editorial-hint">Seleziona i giocatori e inserisci i tre set per vedere la bozza.</p><div class="editorial-fields" hidden><label>Cronaca<textarea data-field="summary" maxlength="400"></textarea></label><label>Momento chiave<textarea data-field="key" maxlength="220"></textarea></label><label>Nota finale<textarea data-field="joke" maxlength="220"></textarea></label><button type="button" class="secondary editorial-reset">RIPRISTINA LA BOZZA</button></div>';
     input.closest(".form-field").after(d);
     const style=document.createElement("style");style.textContent=".editorial-preview{margin:14px 0;color:#ddd}.editorial-preview summary{cursor:pointer;color:#ffd400;font-weight:800}.editorial-fields label{margin-top:10px}.editorial-fields textarea{min-height:60px}.editorial-reset{margin-top:8px}.editorial-hint{color:#aaa;font-size:13px}";document.head.appendChild(style);
     d.querySelectorAll("[data-field]").forEach(el=>el.addEventListener("input",()=>{dirty[el.dataset.field]=true;}));
