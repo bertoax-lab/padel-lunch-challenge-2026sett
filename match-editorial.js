@@ -98,51 +98,127 @@
     const roster=window.sportUpDrawRoster?.()||[];
     return roster.find(p=>norm(p.name)===norm(n))?.side||"";
   }
+  // Le schede restano locali. Si usano solo categorie sportive per costruire
+  // battute originali; nessun testo libero della scheda viene copiato.
+  const banter={
+    "vibora":[
+      ["con la vibora ha mandato la palla a prendere una tangenziale. Il navigatore ha smesso di dare indicazioni.",
+       "la vibora porta la firma. Gli avversari hanno ricevuto anche la ricevuta di ritorno.",
+       "sulla vibora viaggia in prima classe. Altri stanno ancora cercando il binario."],
+      ["la vibora resta nel catalogo dei grandi successi. Oggi il tabellone ha chiesto un aggiornamento.",
+       "alla prossima vibora si consiglia di allegare anche i punti. La giuria accetta integrazioni.",
+       "ha la vibora nel repertorio, ma oggi il risultato ha fischiettato un’altra canzone."]
+    ],
+    "smash":[
+      ["sullo smash ha il piede pesante. Il vetro chiede il rimborso dell’assicurazione.",
+       "quando alza il braccio il campo controlla di avere la copertura danni.",
+       "con lo smash firma il successo. La palla ha chiesto ferie immediate."],
+      ["lo smash ha prenotato un volo. Il tabellone ha cancellato il biglietto.",
+       "il braccio prometteva fuochi d’artificio. Il risultato ha preferito il risparmio energetico.",
+       "sullo smash il manuale consiglia potenza. Alla prossima pagina c’è scritto anche mira."]
+    ],
+    "volée":[
+      ["a rete distribuisce volée come multe in centro. Oggi nessuno ha fatto ricorso.",
+       "la volée è così composta che potrebbe presentarsi in giacca e cravatta.",
+       "si prende la rete e lascia agli altri la fila per il turno."],
+      ["la rete aveva preparato il posto fisso. Il risultato ha risposto con un contratto a termine.",
+       "la volée aspetta il prossimo appuntamento. Stavolta magari confermare anche al tabellone.",
+       "ha prenotato la rete, il punteggio ha trovato una sistemazione diversa."]
+    ],
+    "pallonetto":[
+      ["con il pallonetto offre agli avversari una visita guidata al soffitto.",
+       "i pallonetti hanno più piano di un condominio. Il successo è arrivato con vista panoramica.",
+       "al pallonetto ha aggiunto il diritto di sorvolo. Gli altri possono presentare reclamo."],
+      ["il pallonetto ha preso quota. Il risultato è rimasto al piano terra.",
+       "la vista dall’alto è splendida. Per la coppa serve ancora un altro atterraggio.",
+       "ha scelto il pallonetto panoramico. Il tabellone ha chiesto una versione più pratica."]
+    ],
+    "uscita di parete":[
+      ["con il vetro ha un rapporto così stabile che manca solo il mutuo cointestato.",
+       "l’uscita di parete è arrivata con la precisione di un appuntamento dal notaio.",
+       "il vetro conosce il suo nome. Oggi ha firmato anche il risultato."],
+      ["il vetro era disponibile. Il risultato aveva già preso un altro appuntamento.",
+       "l’uscita di parete resta agli atti. Il tabellone ha respinto la pratica.",
+       "ha ottimi rapporti con il vetro. Con il punteggio serve una mediazione."]
+    ],
+    "difesa":[
+      ["recupera palloni che avevano già cambiato residenza. Gli avversari chiedono una pausa sindacale.",
+       "la difesa allunga gli scambi fino a far venire nostalgia del riscaldamento.",
+       "per passare la sua difesa serve una pratica edilizia in triplice copia."],
+      ["la difesa ha lavorato gli straordinari. Il risultato non ha riconosciuto gli arretrati.",
+       "recuperare recupera. Per recuperare il risultato servirà un’altra partita.",
+       "le gambe hanno chiesto il cambio gomme. La coppa ha preso un’altra strada."]
+    ],
+    "tecnica":[
+      ["porta ordine in campo. Dopo la partita probabilmente raddrizza anche le sedie.",
+       "la tecnica è talmente in ordine che manca solo l’indice alfabetico.",
+       "ha messo i colpi in fila e il risultato ha preso il numeretto."],
+      ["la tecnica aveva compilato tutti i moduli. Il tabellone ha trovato un allegato mancante.",
+       "ordine e precisione ci sono. Il risultato ha lasciato la scrivania in disordine.",
+       "il gioco pulito merita il voto. Il punteggio ha restituito il compito con le correzioni."]
+    ],
+    "attacco":[
+      ["ha trattato la rete come un posto riservato. Oggi nessuno ha contestato il parcheggio.",
+       "l’istinto offensivo non conosce il limite dei trenta all’ora.",
+       "si presenta a rete con la calma di chi ha già fatto cambiare le serrature."],
+      ["l’attacco ha chiesto il possesso della rete. Il tabellone non ha concesso il rogito.",
+       "il parcheggio a rete era prenotato. Il risultato ha lasciato la multa sul parabrezza.",
+       "ha puntato la rete con decisione. Per il prossimo tentativo conviene leggere anche il cartello."]
+    ]
+  };
   function individual(m,f,pick){
-    const used=new Set(),last=f.sets.at(-1),lastScore=last?f.wg(last)+"-"+f.lg(last):"";
-    const sweep=f.sets.every(s=>f.wg(s)>f.lg(s));
+    const used=new Set(),last=f.sets.at(-1),score=last?f.wg(last)+"-"+f.lg(last):"";
+    const sweep=f.sets.length>=3&&f.sets.every(s=>f.wg(s)>f.lg(s));
     const gap=last?f.wg(last)-f.lg(last):0;
     return [...m.a,...m.b].map(n=>{
       const won=f.win.includes(n),side=sideOf(n),loc=side==="sinistra"?"a sinistra":side==="destra"?"a destra":"in campo";
-      const skill=skillFor(n,m),partner=(m.a.includes(n)?m.a:m.b).find(x=>x!==n);
-      const mvp=m.mvp&&norm(m.mvp)===norm(n);
-      let options;
-      if(mvp)options=won?[
-        "si prende il premio di giornata. Il tabellino gli concede la copertina.",
-        "MVP della sfida, si porta a casa la copertina insieme alla vittoria.",
-        "firma la vittoria con il riconoscimento di MVP. Il titolo è suo."
+      const p=profile(n),skill=skillFor(n,m),partner=(m.a.includes(n)?m.a:m.b).find(x=>x!==n);
+      const mvp=m.mvp&&norm(m.mvp)===norm(n),q=norm([p?.style,p?.bio,p?.weakness,p?.anecdote].join(" "));
+      let options=[];
+      if(skill&&banter[skill.name])options.push(...banter[skill.name][won?0:1]);
+      if(/maestr|coach|insegn/.test(q))options.push(...(won?[
+        "ha distribuito la lezione. Gli avversari chiedono se almeno fosse previsto l’intervallo.",
+        "la lezione è finita con il voto in mano al maestro. La classe chiede di vedere il programma."
       ]:[
-        "si prende comunque il riconoscimento di MVP, con il rammarico del risultato.",
-        "porta a casa il premio di giornata. Il risultato lascia aperta la rivincita."
-      ];
-      else if(skill)options=(won?skill.win:skill.loss).map(x=>x+".");
-      else if(won&&sweep&&gap>=4)options=[
-        loc+" divide con "+partner+" una vittoria che ha accelerato fino al "+lastScore+".",
-        "insieme a "+partner+" mette la propria firma su tre set a favore. Il finale non lascia spazio ai ripensamenti.",
-        "con "+partner+" chiude in crescendo. Quel "+lastScore+" vale il titolo del giorno."
-      ];
-      else if(won&&f.rally)options=[
-        "con "+partner+" recupera il primo set perso. Il finale ribalta il pronostico del tabellone.",
-        "insieme a "+partner+" cambia il corso della sfida dopo il primo parziale."
-      ];
-      else if(!won&&sweep&&gap>=4)options=[
-        loc+" ritroverà "+partner+" per una rivincita. Il "+lastScore+" finale ha lasciato il segno.",
-        "con "+partner+" vede allontanarsi il risultato set dopo set. La rivincita è già un buon argomento.",
-        "insieme a "+partner+" avrà una risposta da preparare dopo il "+lastScore+" conclusivo."
-      ];
-      else if(!won&&f.rally)options=[
-        "con "+partner+" parte dal set vinto, poi deve fare i conti con la rimonta.",
-        "insieme a "+partner+" assapora il primo set. La sfida cambia poi direzione."
-      ];
-      else options=won?[
-        "con "+partner+" chiude dalla parte vincente del tabellone.",
-        loc+" condivide con "+partner+" il sorriso del risultato.",
-        "mette in archivio il successo insieme a "+partner+"."
+        "per la prossima lezione conviene iscrivere anche il tabellone.",
+        "la prossima lezione includerà un capitolo pratico sulla rivincita."
+      ]));
+      if(/permalos|nervos|agitato|agitata|innervos|psicologic|antipatic|burber|scontros/.test(q))options.push(...(won?[
+        "oggi il tabellone non ha avuto il coraggio di discutere una chiamata.",
+        "si prende la vittoria e concede all’arbitro immaginario un raro pomeriggio tranquillo."
       ]:[
-        "con "+partner+" avrà un motivo in più per chiedere la rivincita.",
-        loc+" deve rimandare la festa. Con "+partner+" il prossimo capitolo è già aperto.",
-        "insieme a "+partner+" esce con una sfida da riaprire."
-      ];
+        "il tabellone ha presentato un reclamo. La commissione è già convocata per la rivincita.",
+        "per contestare il risultato servirà compilare il modulo in triplice copia."
+      ]));
+      if(/scaramanz|scaramant|ritual/.test(q))options.push(...(won?[
+        "il rito porta fortuna anche al tabellone. Vietato cambiare la routine prima della prossima."
+      ]:["il rito chiede una revisione straordinaria. Il tabellone non ha risposto alle convocazioni."]));
+      if(mvp)options.unshift(...(won?[
+        "si prende l’MVP. Gli altri ritirano il materiale didattico alla cassa.",
+        "MVP della sfida. Per gli autografi rivolgersi al cambio campo."
+      ]:["si prende l’MVP. Il premio di consolazione è ufficiale, la rivincita pure."]));
+      if(won&&sweep&&gap>=4)options.push(
+        "con "+partner+" chiude sul "+score+". Il terzo set è durato quanto una pratica già firmata.",
+        loc+" si gode il "+score+" finale. Gli avversari chiedono il diritto di replica.");
+      if(!won&&sweep&&gap>=4)options.push(
+        "con "+partner+" incassa il "+score+" finale. Il modulo per la rivincita è già sul tavolo.",
+        loc+" vede il "+score+" chiudere il conto. La recensione del terzo set sarà severa.");
+      if(f.rally)options.push(...(won?[
+        "con "+partner+" cambia il finale dopo il primo set. La sceneggiatura originale è stata cestinata."
+      ]:["con "+partner+" aveva vinto il primo set. Il resto del copione era in un’altra cartella."]));
+      options.push(...(won?[
+        "con "+partner+" porta a casa la vittoria. La conferenza stampa al bar può cominciare.",
+        loc+" si prende il risultato. Il curriculum verrà aggiornato all’aperitivo.",
+        "insieme a "+partner+" firma il successo. Gli avversari chiedono una copia per il ricorso.",
+        "con "+partner+" si mette in tasca il risultato. Il prossimo allenamento avrà il pubblico delle grandi occasioni.",
+        "chiude con "+partner+" dalla parte giusta. Il microfono per il discorso è già pronto."
+      ]:[
+        "con "+partner+" prepara la rivincita. Il tabellone ha già respinto il primo ricorso.",
+        loc+" lascia la vittoria agli altri. La conferenza stampa è stata rinviata per motivi di punteggio.",
+        "insieme a "+partner+" porta a casa il materiale per il prossimo allenamento. Il trofeo ha preso un’altra strada.",
+        "con "+partner+" ha ancora una pratica aperta. Al campo non accettano reclami dopo il cambio scarpe.",
+        "si iscrive alla prossima sfida con "+partner+". La rivincita ha già più richieste del campo delle 13."
+      ]));
       let line=pick(options);
       if(used.has(line))line=options.find(x=>!used.has(x))||line;
       used.add(line);return {name:n,text:line};
@@ -218,18 +294,18 @@
       "Il cronista aveva preparato una pagina per il terzo set. È rimasta a prendere polvere.",
       "Il tabellone chiude il conto, la rivincita apre già il prossimo."
     ];
-    return {version:3,summary,key,joke:pick(jokes),mvp:m.mvp||"Vince lo sport",players:individual(m,f,pick)};
+    return {version:4,summary,key,joke:pick(jokes),mvp:m.mvp||"Vince lo sport",players:individual(m,f,pick)};
   }
   function get(m){
     const saved=m.editorial;
-    if(saved?.version===3){
+    if(saved?.version===3||saved?.version===4){
       const c=compose(m);
       for(const k of ["summary","key","joke","mvp"])if(typeof saved[k]==="string"&&saved[k])c[k]=saved[k];
-      if(Array.isArray(saved.players)&&saved.players.length===4)c.players=saved.players;
+      // A local profile can enrich a previously saved review after import.
+      const hasLocal=[...m.a,...m.b].some(n=>!!profile(n));
+      if(saved.version===4&&!hasLocal&&Array.isArray(saved.players)&&saved.players.length===4)c.players=saved.players;
       return c;
     }
-    // Older automatic reports were saved without the original note. Recover useful
-    // opening details when possible, then regenerate the player reviews.
     let note=m.note||"";
     if(!note&&saved?.summary){
       const first=String(saved.summary).split(/(?<=[.!?])\s+/)[0]||"";
