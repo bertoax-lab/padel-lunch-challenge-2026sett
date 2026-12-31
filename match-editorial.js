@@ -176,6 +176,7 @@
       const mvp=m.mvp&&norm(m.mvp)===norm(n),q=norm([p?.style,p?.bio,p?.weakness,p?.anecdote].join(" "));
       let options=[];
       if(skill&&banter[skill.name])options.push(...banter[skill.name][won?0:1]);
+      if(skill?.name==="vibora"&&/lungolinea/.test(norm(p?.shot)))options.push(...(won?["sulla vibora lungolinea ha lasciato il navigatore agli avversari. Strada chiusa.","la lungolinea è la sua corsia preferita. Gli altri chiedono il telepedaggio."]:["la lungolinea aveva tutte le indicazioni. Il risultato ha preso l’uscita successiva.","la vibora lungolinea ha prenotato il sorpasso. Stavolta il casello era chiuso."]));
       if(/maestr|coach|insegn/.test(q))options.push(...(won?[
         "ha distribuito la lezione. Gli avversari chiedono se almeno fosse previsto l’intervallo.",
         "la lezione è finita con il voto in mano al maestro. La classe chiede di vedere il programma."
@@ -219,8 +220,9 @@
         "con "+partner+" ha ancora una pratica aperta. Al campo non accettano reclami dopo il cambio scarpe.",
         "si iscrive alla prossima sfida con "+partner+". La rivincita ha già più richieste del campo delle 13."
       ]));
-      let line=pick(options);
-      if(used.has(line))line=options.find(x=>!used.has(x))||line;
+      const topical=skill&&banter[skill.name]?banter[skill.name][won?0:1].concat(options.filter(x=>/lungolinea|telepedaggio|maestro|lezione/.test(x))):[];
+      let line=pick(topical.length?topical:options);
+      if(used.has(line))line=(topical.length?topical:options).find(x=>!used.has(x))||line;
       used.add(line);return {name:n,text:line};
     });
   }
