@@ -17,7 +17,7 @@
     input.addEventListener("change",async()=>{const f=input.files[0];if(!f)return;
       try{const parsed=JSON.parse(await f.text());if(parsed.version!==1||!parsed.players||typeof parsed.players!=="object")throw Error();
         const next={};for(const [n,p] of Object.entries(parsed.players)){if(!/^[A-Za-zÀ-ÿ '’-]{1,60}$/.test(n)||!p||typeof p!=="object")throw Error();next[n]={};for(const k of fields)if(typeof p[k]==="string")next[n][k]=p[k].slice(0,2000);}
-        localStorage.setItem(key,JSON.stringify(next));data=next;update();
+        const merged=Object.assign({},data,next);localStorage.setItem(key,JSON.stringify(merged));data=merged;update();
       }catch(_){status.textContent="File non valido o memoria locale non disponibile."}input.value="";
     });
   }
